@@ -10,6 +10,8 @@ export const GlobalProvider = ({ children }) => {
     const [incomes,setIncomes] = useState([]);
     const [expenses,setExpenses] = useState([]);
     const [error,setError] = useState(null);
+    const [budget, setBudget] = useState(null);
+    const [monthlyExpense, setMonthlyExpense] = useState(0);
 
 
     const addIncome = async (income) => {
@@ -42,6 +44,8 @@ export const GlobalProvider = ({ children }) => {
                 setError(err.response.data.message)
             })
         getExpenses()
+        const now = new Date()
+        getMonthlyExpenses(now.getMonth() + 1, now.getFullYear())
     }
     const getExpenses = async () => {
         const response = await axios.get(`${BASE_URL}get-expenses`)
@@ -51,6 +55,8 @@ export const GlobalProvider = ({ children }) => {
     const deleteExpense = async(id) =>{
         const res = await axios.delete(`${BASE_URL}delete-expense/${id}`)
         getExpenses()
+        const now = new Date()
+        getMonthlyExpenses(now.getMonth() + 1, now.getFullYear())
     }
 
     const totalExpenses = () =>{
@@ -71,6 +77,68 @@ export const GlobalProvider = ({ children }) => {
         })
         return history.slice(0, 3)
     }
+
+    const setMonthlyBudget = async (month, year, amount) => {
+        try {
+            const response = await axios.post(`${BASE_URL}set-budget`, {
+                month,
+                year,
+                amount
+            })
+            await getMonthlyBudget(month, year)
+            return response.data
+        } catch (err) {
+            setError(err.response?.data?.message || "Failed to set budget")
+            return null
+        }
+    }
+
+    const getMonthlyBudget = async (month, year) => {
+        try {
+            const response = await axios.get(`${BASE_URL}get-budget`, {
+                params: { month, year }
+            })
+            setBudget(response.data.budget)
+            return response.data.budget
+        } catch (err) {
+            setError(err.response?.data?.message || "Failed to get budget")
+            return null
+        }
+    }
+
+    const getMonthlyExpenses = async (month, year) => {
+        try {
+            const response = await axios.get(`${BASE_URL}get-monthly-expenses`, {
+                params: { month, year }
+            })
+            setMonthlyExpense(response.data.totalExpense)
+            return response.data.totalExpense
+        } catch (err) {
+            setError(err.response?.data?.message || "Failed to get monthly expenses")
+            return 0
+        }
+    }
+
+    const getBudgetUsagePercentage = () => {
+        if (!budget || budget.amount === 0) return 0
+        return (monthlyExpense / budget.amount) * 100
+    }
+
+    const getRemainingBudget = () => {
+        if (!budget) return 0
+        return budget.amount - monthlyExpense
+    }
+
+    const isBudgetWarning = () => {
+        const percentage = getBudgetUsagePercentage()
+        return percentage >= 80 && percentage < 100
+    }
+
+    const isBudgetExceeded = () => {
+        const percentage = getBudgetUsagePercentage()
+        return percentage >= 100
+    }
+
     return (
         <GlobalContext.Provider value={{
             addIncome,
@@ -85,7 +153,16 @@ export const GlobalProvider = ({ children }) => {
             totalExpenses,
             totalBalance,
             transactionHistory,
-            error,setError
+            error,setError,
+            budget,
+            monthlyExpense,
+            setMonthlyBudget,
+            getMonthlyBudget,
+            getMonthlyExpenses,
+            getBudgetUsagePercentage,
+            getRemainingBudget,
+            isBudgetWarning,
+            isBudgetExceeded
         }}>
             {children}
         </GlobalContext.Provider>
