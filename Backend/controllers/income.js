@@ -2,7 +2,9 @@ const IncomeSchema = require("../models/incomeModel")
 
 exports.addIncome=async(req, res) => {
     const {title,amount,category,description,date} = req.body
+    const userId = req.user._id
     const income = IncomeSchema({
+        userId,
         title,
         amount,
         category,
@@ -25,8 +27,9 @@ exports.addIncome=async(req, res) => {
 }
 
 exports.getIncomes=async(req, res) => {
+    const userId = req.user._id
     try{
-        const incomes = await IncomeSchema.find().sort({createdAt:-1})
+        const incomes = await IncomeSchema.find({ userId }).sort({createdAt:-1})
         res.status(200).json(incomes)
     }catch(e){
         res.status(500).json({message:"Server Error"})
@@ -35,8 +38,12 @@ exports.getIncomes=async(req, res) => {
 
 exports.deleteIncome=async(req, res) => {
     const {id} = req.params
-    IncomeSchema.findByIdAndDelete(id)
+    const userId = req.user._id
+    IncomeSchema.findOneAndDelete({ _id: id, userId })
         .then(income => {
+            if (!income) {
+                return res.status(404).json({message:"Income not found or not authorized"})
+            }
             res.status(200).json({message:"Income deleted successfully"})
         })
         .catch(e => {
