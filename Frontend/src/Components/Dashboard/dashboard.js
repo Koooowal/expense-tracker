@@ -3,7 +3,7 @@ import styled from "styled-components";
 import {InnerLayout} from "../../Styles/layout";
 import Chart from "../Chart/chart";
 import {useGlobalContext} from "../../Context/globalContext";
-import {dollar} from "../../Utils/icons";
+import {formatCurrency} from "../../Utils/formatCurrency";
 import {useEffect} from "react";
 import History from "../History/history";
 function Dashboard() {
@@ -24,19 +24,19 @@ function Dashboard() {
                             <div className="income">
                                 <h2>Total Income</h2>
                                 <p>
-                                    {dollar} {totalIncome()}
+                                    {formatCurrency(totalIncome())}
                                 </p>
                             </div>
                             <div className="expense">
                                 <h2>Total Expense</h2>
                                 <p>
-                                    {dollar} {totalExpenses()}
+                                    {formatCurrency(totalExpenses())}
                                 </p>
                             </div>
                             <div className="balance">
                                 <h2>Total Balance</h2>
                                 <p>
-                                    {dollar} {totalBalance()}
+                                    {formatCurrency(totalBalance())}
                                 </p>
                             </div>
                         </div>
@@ -46,19 +46,27 @@ function Dashboard() {
                         <h2 className="salary-title">Min<span>Salary</span>Max</h2>
                         <div className="salary-item">
                             <p>
-                                ${Math.min(...incomes.map(item => item.amount))}
+                                {formatCurrency(incomes.length > 0
+                                ? Math.min(...incomes.map(item => item.amount))
+                                : 0)}
                             </p>
                             <p>
-                                ${Math.max(...incomes.map(item => item.amount))}
+                                {formatCurrency(incomes.length > 0
+                                ? Math.max(...incomes.map(item => item.amount))
+                                : 0)}
                             </p>
                         </div>
                         <h2 className="salary-title">Min<span>Expense</span>Max</h2>
                         <div className="salary-item">
                             <p>
-                                ${Math.min(...expenses.map(item => item.amount))}
+                                {formatCurrency(expenses.length > 0
+                                ? Math.min(...expenses.map(item => item.amount))
+                                : 0)}
                             </p>
                             <p>
-                                ${Math.max(...expenses.map(item => item.amount))}
+                                {formatCurrency(expenses.length > 0
+                                ? Math.max(...expenses.map(item => item.amount))
+                                : 0)}
                             </p>
                         </div>
                     </div>

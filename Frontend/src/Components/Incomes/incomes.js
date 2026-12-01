@@ -5,6 +5,7 @@ import {useGlobalContext} from "../../Context/globalContext";
 import Form from "../Form/form";
 import IncomeItem from '../IncomeItem/incomeitem';
 import {useEffect, useState} from "react";
+import { formatCurrency } from "../../Utils/formatCurrency";
 
 function Incomes() {
     const{addIncome,incomes,getIncomes,deleteIncome,totalIncome}=useGlobalContext()
@@ -16,7 +17,7 @@ function Incomes() {
             <InnerLayout>
                 <h1>Incomes</h1>
                 <h2 className="total-income">
-                    Total Income:<span>${totalIncome()}</span>
+                    Total Income:<span>{formatCurrency(totalIncome())}</span>
                 </h2>
                 <div className="income-content">
                     <div className="form-container">

@@ -3,7 +3,7 @@ import styled from "styled-components";
 import { dollar,calender,comment,trash,money,freelance,stocks,users,bitcoin,card,yt,piggy,book, food,medical,tv,takeaway,clothing,circle } from '../../Utils/icons';
 import Button from "../Button/button";
 import {dateFormat} from "../../Utils/dateFormat";
-
+import { formatCurrency } from "../../Utils/formatCurrency";
 function IncomeItem({
                         id,
                         title,
@@ -68,7 +68,7 @@ function IncomeItem({
                 <h5>{title}</h5>
                 <div className="inner-content">
                     <div className="text">
-                        <p>{dollar} {amount}</p>
+                        <p>{formatCurrency(amount)}</p>
                         <p>{calender} {dateFormat(date)}</p>
                         <p>{comment} {description}</p>
                     </div>

@@ -11,8 +11,8 @@ function Navigation({ active, setActive }) {
             <div className="user-con">
                 <img src={avatar} alt="avatar" />
                 <div className="text">
-                    <h2>Johnny</h2>
-                    <p>Your Money</p>
+                    <h2>SpendWise</h2>
+                    <p>Smart Money Management</p>
                 </div>
             </div>
             <ul className="menu-items">
