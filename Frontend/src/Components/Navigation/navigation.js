@@ -1,113 +1,183 @@
-import React from 'react';
+
+import React from "react";
 import styled from "styled-components";
-import avatar from "../../img/avatar.png"
-import {menuItems} from "../../Utils/menuitems";
-import {signout} from "../../Utils/icons";
+import { menuItems } from "../../Utils/menuitems";
 
 function Navigation({ active, setActive }) {
-
     return (
         <NavStyled>
             <div className="user-con">
-                <img src={avatar} alt="avatar" />
+                <div className="logo">
+                    <i className="fa-solid fa-wallet"></i>
+                </div>
+
                 <div className="text">
                     <h2>SpendWise</h2>
-                    <p>Smart Money Management</p>
+                    <p>Personal Finance</p>
                 </div>
             </div>
+
+            <div className="menu-label">MAIN MENU</div>
+
             <ul className="menu-items">
-                {menuItems.map((item)=>{
-                    return <li
-                        key={item.id}
-                        onClick={() => setActive(item.id)}
-                        className={active === item.id ? 'active': ''}
-                    >
-                        {item.icon}
-                        <span>{item.title}</span>
+                {menuItems.map((item) => (
+                    <li key={item.id}>
+                        <button
+                            type="button"
+                            onClick={() => setActive(item.id)}
+                            className={active === item.id ? "active" : ""}
+                            aria-current={active === item.id ? "page" : undefined}
+                        >
+                            {item.icon}
+                            <span>{item.title}</span>
+                        </button>
                     </li>
-                })}
+                ))}
             </ul>
+
             <div className="bottom-nav">
-                <li>
-                    {signout} Sign Out
-                </li>
+                <div className="footer-text">
+                    <p>SpendWise v1.0</p>
+                    <span>Manage money smarter.</span>
+                </div>
             </div>
         </NavStyled>
-    )
+    );
 }
 
 const NavStyled = styled.nav`
-    padding: 2rem 1.5rem;
-    width: 374px;
+    padding: 2rem 1.25rem;
+    width: 280px;
+    flex-shrink: 0;
     height: 100%;
-    background: rgba(252, 246, 249, 0.78);
-    border: 3px solid #FFFFFF;
-    backdrop-filter: blur(4.5px);
-    border-radius: 32px;
+    background: #0F172A;
+    border: 1px solid #1E293B;
+    border-radius: 20px;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    gap: 2rem;
-    .user-con{
-        height: 100px;
+    gap: 1.5rem;
+    overflow-y: auto;
+    box-shadow: 0 4px 20px rgba(15, 23, 42, 0.12);
+
+    .user-con {
         display: flex;
         align-items: center;
-        gap: 1rem;
-        img{
-            width: 80px;
-            height: 80px;
-            border-radius: 50%;
-            object-fit: cover;
-            background: #fcf6f9;
-            border: 2px solid #FFFFFF;
-            padding: .2rem;
-            box-shadow: 0px 1px 17px rgba(0, 0, 0, 0.06);
+        gap: 0.9rem;
+        padding-bottom: 1.5rem;
+        border-bottom: 1px solid #334155;
+
+        .logo {
+            width: 48px;
+            height: 48px;
+            flex-shrink: 0;
+            border-radius: 12px;
+            background: #10B981;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            i {
+                color: #FFFFFF;
+                font-size: 1.4rem;
+            }
         }
-        h2{
-            color: rgba(34, 34, 96, 1);
+
+        h2 {
+            color: #FFFFFF;
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin: 0;
         }
-        p{
-            color: rgba(34, 34, 96, .6);
+
+        p {
+            color: #94A3B8;
+            font-size: 0.85rem;
+            margin-top: 4px;
         }
     }
 
-    .menu-items{
+    .menu-label {
+        color: #94A3B8;
+        font-size: 0.7rem;
+        font-weight: 600;
+        letter-spacing: 1.5px;
+        padding-left: 0.8rem;
+    }
+
+    .menu-items {
         flex: 1;
         display: flex;
         flex-direction: column;
-        li{
-            display: grid;
-            grid-template-columns: 40px auto;
-            align-items: center;
-            margin: .6rem 0;
-            font-weight: 500;
-            cursor: pointer;
-            transition: all .4s ease-in-out;
-            color: rgba(34, 34, 96, .6);
-            padding-left: 1rem;
-            position: relative;
-            i{
-                color: rgba(34, 34, 96, 0.6);
-                font-size: 1.4rem;
-                transition: all .4s ease-in-out;
+        gap: 0.6rem;
+        list-style: none;
+        padding: 0;
+        margin: 0;
+
+        li {
+            list-style: none;
+
+            button {
+                width: 100%;
+                display: flex;
+                align-items: center;
+                gap: 1rem;
+                padding: 0.9rem 1rem;
+                border: none;
+                border-radius: 10px;
+                background: transparent;
+                color: #CBD5E1;
+                font-size: 0.95rem;
+                font-family: inherit;
+                font-weight: 500;
+                text-align: left;
+                cursor: pointer;
+                transition: all 0.25s ease;
+
+                i {
+                    font-size: 1.2rem;
+                    width: 24px;
+                    color: #94A3B8;
+                }
+
+                &:hover {
+                    background: #1E293B;
+                    color: #FFFFFF;
+                }
+
+                &:focus-visible {
+                    outline: 2px solid #34D399;
+                    outline-offset: 2px;
+                }
+            }
+
+            button.active {
+                background: #047857;
+                color: #FFFFFF;
+
+                i {
+                    color: #FFFFFF;
+                }
             }
         }
     }
 
-    .active{
-        color: rgba(34, 34, 96, 1) !important;
-        i{
-            color: rgba(34, 34, 96, 1) !important;
-        }
-        &::before{
-            content: "";
-            position: absolute;
-            left: 0;
-            top: 0;
-            width: 4px;
-            height: 100%;
-            background: #222260;
-            border-radius: 0 10px 10px 0;
+    .bottom-nav {
+        border-top: 1px solid #334155;
+        padding-top: 1.5rem;
+
+        .footer-text {
+            padding: 0.5rem;
+
+            p {
+                color: #CBD5E1;
+                font-size: 0.85rem;
+                font-weight: 600;
+            }
+
+            span {
+                color: #94A3B8;
+                font-size: 0.75rem;
+            }
         }
     }
 `;

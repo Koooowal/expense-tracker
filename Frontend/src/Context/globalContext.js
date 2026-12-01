@@ -1,97 +1,223 @@
-import React from "react";
-import {useState, useContext} from "react";
-import axios from "axios";
-import Expenses from "../Components/Expenses/expenses";
-const BASE_URL = "http://localhost:5000/api/v1/";
 
-const GlobalContext = React.createContext()
+import React, { useState, useContext } from "react";
+import axios from "axios";
+
+const BASE_URL =
+    process.env.REACT_APP_API_URL ||
+    "http://localhost:5000/api/v1/";
+
+const GlobalContext = React.createContext();
 
 export const GlobalProvider = ({ children }) => {
-    const [incomes,setIncomes] = useState([]);
-    const [expenses,setExpenses] = useState([]);
-    const [error,setError] = useState(null);
 
+    const [incomes, setIncomes] = useState([]);
+    const [expenses, setExpenses] = useState([]);
+    const [error, setError] = useState(null);
+    const [pendingRequests, setPendingRequests] = useState(0);
 
-    const addIncome = async (income) => {
-        const response = await axios.post(`${BASE_URL}add-income`, income)
-            .catch((err) =>{
-                setError(err.response.data.message)
-            })
-        getIncomes()
-    }
+    const loading = pendingRequests > 0;
+
+    // Common API error handler
+    const handleError = (err) => {
+        setError(
+            err.response?.data?.message ||
+            err.message ||
+            "Something went wrong. Please try again."
+        );
+    };
+
+    // Fetch all incomes
     const getIncomes = async () => {
-        const response = await axios.get(`${BASE_URL}get-incomes`)
-        setIncomes(response.data)
-        console.log(response.data)
-    }
-    const deleteIncome = async(id) =>{
-        const res = await axios.delete(`${BASE_URL}delete-income/${id}`)
-        getIncomes()
-    }
+        setPendingRequests(prev => prev + 1);
 
-    const totalIncome = () =>{
-        let totalIncome = 0;
-        incomes.forEach((income) =>{
-            totalIncome=totalIncome+income.amount;
-        })
-        return totalIncome;
-    }
-    const addExpense = async (expense) => {
-        const response = await axios.post(`${BASE_URL}add-expense`, expense)
-            .catch((err) =>{
-                setError(err.response.data.message)
-            })
-        getExpenses()
-    }
+        try {
+            const response = await axios.get(
+                `${BASE_URL}get-incomes`
+            );
+
+            setIncomes(response.data);
+            return true;
+
+        } catch (err) {
+            handleError(err);
+            return false;
+
+        } finally {
+            setPendingRequests(prev => prev - 1);
+        }
+    };
+
+    // Add income
+    const addIncome = async (income) => {
+        setError(null);
+
+        try {
+            await axios.post(
+                `${BASE_URL}add-income`,
+                income
+            );
+
+            await getIncomes();
+            return true;
+
+        } catch (err) {
+            handleError(err);
+            return false;
+        }
+    };
+
+    // Delete income
+    const deleteIncome = async (id) => {
+        setError(null);
+
+        try {
+            await axios.delete(
+                `${BASE_URL}delete-income/${id}`
+            );
+
+            await getIncomes();
+            return true;
+
+        } catch (err) {
+            handleError(err);
+            return false;
+        }
+    };
+
+    // Calculate total income
+    const totalIncome = () => {
+        return incomes.reduce(
+            (total, income) => total + Number(income.amount),
+            0
+        );
+    };
+
+    // Fetch all expenses
     const getExpenses = async () => {
-        const response = await axios.get(`${BASE_URL}get-expenses`)
-        setExpenses(response.data)
-        console.log(response.data)
-    }
-    const deleteExpense = async(id) =>{
-        const res = await axios.delete(`${BASE_URL}delete-expense/${id}`)
-        getExpenses()
-    }
+        setPendingRequests(prev => prev + 1);
 
-    const totalExpenses = () =>{
-        let totalExpenses = 0;
-        expenses.forEach((expense) =>{
-            totalExpenses=totalExpenses+expense.amount;
-        })
-        return totalExpenses;
-    }
-    const totalBalance=()=>{
+        try {
+            const response = await axios.get(
+                `${BASE_URL}get-expenses`
+            );
+
+            setExpenses(response.data);
+            return true;
+
+        } catch (err) {
+            handleError(err);
+            return false;
+
+        } finally {
+            setPendingRequests(prev => prev - 1);
+        }
+    };
+
+    // Add expense
+    const addExpense = async (expense) => {
+        setError(null);
+
+        try {
+            await axios.post(
+                `${BASE_URL}add-expense`,
+                expense
+            );
+
+            await getExpenses();
+            return true;
+
+        } catch (err) {
+            handleError(err);
+            return false;
+        }
+    };
+
+    // Delete expense
+    const deleteExpense = async (id) => {
+        setError(null);
+
+        try {
+            await axios.delete(
+                `${BASE_URL}delete-expense/${id}`
+            );
+
+            await getExpenses();
+            return true;
+
+        } catch (err) {
+            handleError(err);
+            return false;
+        }
+    };
+
+    // Calculate total expenses
+    const totalExpenses = () => {
+        return expenses.reduce(
+            (total, expense) => total + Number(expense.amount),
+            0
+        );
+    };
+
+    // Calculate available balance
+    const totalBalance = () => {
         return totalIncome() - totalExpenses();
-    }
+    };
 
-    const transactionHistory=()=>{
-        const history=[...incomes,...expenses]
-        history.sort((a,b)=>{
-            return new Date(b.createdAt) - new Date(a.createdAt)
-        })
-        return history.slice(0, 3)
-    }
+    // Calculate savings rate
+    const savingsRate = () => {
+        const income = totalIncome();
+
+        return income > 0
+            ? ((income - totalExpenses()) / income) * 100
+            : null;
+    };
+
+    // Retrieve all transactions
+    const allTransactions = () => {
+        return [...incomes, ...expenses].sort(
+            (a, b) =>
+                new Date(b.createdAt) -
+                new Date(a.createdAt)
+        );
+    };
+
+    // Retrieve recent transactions for dashboard
+    const transactionHistory = () => {
+        return allTransactions().slice(0, 3);
+    };
+
     return (
-        <GlobalContext.Provider value={{
-            addIncome,
-            getIncomes,
-            incomes,
-            expenses,
-            deleteIncome,
-            totalIncome,
-            addExpense,
-            deleteExpense,
-            getExpenses,
-            totalExpenses,
-            totalBalance,
-            transactionHistory,
-            error,setError
-        }}>
+        <GlobalContext.Provider
+            value={{
+                incomes,
+                expenses,
+
+                addIncome,
+                getIncomes,
+                deleteIncome,
+                totalIncome,
+
+                addExpense,
+                getExpenses,
+                deleteExpense,
+                totalExpenses,
+
+                totalBalance,
+                savingsRate,
+
+                allTransactions,
+                transactionHistory,
+
+                loading,
+                error,
+                setError
+            }}
+        >
             {children}
         </GlobalContext.Provider>
-    )
-}
+    );
+};
 
 export const useGlobalContext = () => {
     return useContext(GlobalContext);
-}
+};

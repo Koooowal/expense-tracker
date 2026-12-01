@@ -1,153 +1,345 @@
-import React from 'react';
+
+import React, { useState } from "react";
 import styled from "styled-components";
-import DatePicker from 'react-datepicker'
+import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
-import {useState} from "react";
-import {useGlobalContext} from "../../Context/globalContext";
-import Button from '../Button/button';
-import { plus } from '../../Utils/icons';
+import { useGlobalContext } from "../../Context/globalContext";
 
 function Form() {
-    const {addIncome,getIncomes,error,setError} = useGlobalContext()
+    const { addIncome, error, setError } = useGlobalContext();
 
     const [inputState, setInputState] = useState({
-        title: '',
-        amount: '',
-        date: '',
-        category: '',
-        description: '',
-    })
+        title: "",
+        amount: "",
+        date: null,
+        category: "",
+        description: "",
+    });
 
-    const { title, amount, date, category,description } = inputState;
+    const [formError, setFormError] = useState("");
+
+    const { title, amount, date, category, description } = inputState;
 
     const handleInput = name => e => {
-        setInputState({...inputState, [name]: e.target.value})
-        setError('')
-    }
-    const handleSubmit = e => {
-        e.preventDefault()
-        addIncome(inputState)
+        setInputState(prev => ({
+            ...prev,
+            [name]: e.target.value
+        }));
+
+        setError("");
+        setFormError("");
+    };
+
+    const handleSubmit = async e => {
+        e.preventDefault();
+
+        // Input validation
+        if (!title.trim()) {
+            setFormError("Please enter an income title.");
+            return;
+        }
+
+        if (!amount || !Number.isFinite(Number(amount)) || Number(amount) <= 0) {
+            setFormError("Please enter an amount greater than zero.");
+            return;
+        }
+
+        if (!date || isNaN(date.getTime())) {
+            setFormError("Please select a valid date.");
+            return;
+        }
+
+        if (!category) {
+            setFormError("Please select an income category.");
+            return;
+        }
+
+        if (!description.trim()) {
+            setFormError("Please enter a description.");
+            return;
+        }
+
+        setFormError("");
+
+        const success = await addIncome({
+    ...inputState,
+    title: title.trim(),
+    amount: Number(amount),
+    description: description.trim()
+});
+
+if (success) {
+    setInputState({
+        title: "",
+        amount: "",
+        date: null,
+        category: "",
+        description: "",
+    });
+}
+
         setInputState({
-            title: '',
-            amount: '',
-            date: '',
-            category: '',
-            description: '',
-        })
-    }
-    return(
-        <FormStyled onSubmit={handleSubmit}>
+            title: "",
+            amount: "",
+            date: null,
+            category: "",
+            description: "",
+        });
+    };
+
+    return (
+        <FormStyled onSubmit={handleSubmit} noValidate>
+
+            {(formError || error) && (
+                <div className="error-message" role="alert">
+                    <i className="fa-solid fa-circle-exclamation"></i>
+                    {formError || error}
+                </div>
+            )}
+
+            {/* Income Title */}
             <div className="input-control">
-                {error && <p className='error'>{error}</p>}
+                <label htmlFor="title">
+                    Income Title <span>*</span>
+                </label>
+
                 <input
+                    id="title"
                     type="text"
+                    name="title"
                     value={title}
-                    name={title}
-                    placeholder="Salary Title"
-                    onChange={handleInput('title')}
+                    placeholder="e.g. Monthly Salary"
+                    onChange={handleInput("title")}
+                    required
                 />
             </div>
+
+            {/* Amount */}
             <div className="input-control">
-                <input
-                    type="amount"
-                    value={amount}
-                    name={amount}
-                    placeholder="Salary Amount"
-                    onChange={handleInput('amount')}
-                />
+                <label htmlFor="amount">
+                    Amount (₹) <span>*</span>
+                </label>
+
+                <div className="amount-input">
+                    <span className="currency-symbol">₹</span>
+
+                    <input
+                        id="amount"
+                        type="number"
+                        name="amount"
+                        value={amount}
+                        placeholder="Enter amount"
+                        min="0.01"
+                        step="0.01"
+                        onChange={handleInput("amount")}
+                        required
+                    />
+                </div>
             </div>
+
+            {/* Transaction Date */}
             <div className="input-control">
+                <label htmlFor="date">
+                    Transaction Date <span>*</span>
+                </label>
+
                 <DatePicker
-                    id='date'
-                    placeholder='Enter date'
+                    id="date"
                     selected={date}
+                    placeholderText="DD/MM/YYYY"
                     dateFormat="dd/MM/yyyy"
-                    onChange={(date) => {
-                        setInputState({...inputState, date: date});
-                    }
-                    }
+                    onChange={selectedDate => {
+                        setInputState(prev => ({
+                            ...prev,
+                            date: selectedDate
+                        }));
+
+                        setFormError("");
+                        setError("");
+                    }}
+                    required
                 />
             </div>
-            <div className="selects input-control">
-                <select required value={category} name="category" id="category" onChange={handleInput('category')}>
-                    <option value="" disabled>Select Option</option>
+
+            {/* Category */}
+            <div className="input-control">
+                <label htmlFor="category">
+                    Category <span>*</span>
+                </label>
+
+                <select
+                    id="category"
+                    name="category"
+                    value={category}
+                    onChange={handleInput("category")}
+                    required
+                >
+                    <option value="" disabled>
+                        Select income category
+                    </option>
+
                     <option value="salary">Salary</option>
                     <option value="freelancing">Freelancing</option>
-                    <option value="investments">Investiments</option>
+                    <option value="investments">Investments</option>
                     <option value="stocks">Stocks</option>
                     <option value="bitcoin">Bitcoin</option>
                     <option value="bank">Bank Transfer</option>
-                    <option value="youtube">Youtube</option>
+                    <option value="youtube">YouTube</option>
                     <option value="other">Other</option>
                 </select>
             </div>
+
+            {/* Description */}
             <div className="input-control">
-                <textarea name="description" value={description} placeholder='Add A Reference' id="description"
-                          cols="30" rows="4" onChange={handleInput('description')}></textarea>
-            </div>
-            <div className="submit-btn">
-                <Button
-                    name={'Add Income'}
-                    icon={plus}
-                    bPad={'.8rem 1.6rem'}
-                    bRad={'30px'}
-                    bg={'var(--color-accent)'}
-                    color={'#fff'}
+                <label htmlFor="description">
+                    Description <span>*</span>
+                </label>
+
+                <textarea
+                    id="description"
+                    name="description"
+                    value={description}
+                    placeholder="Enter income description..."
+                    rows="4"
+                    onChange={handleInput("description")}
+                    required
                 />
             </div>
+
+            {/* Submit Button */}
+            <button type="submit" className="submit-btn">
+                <i className="fa-solid fa-plus"></i>
+                Add Income
+            </button>
+
         </FormStyled>
-    )
+    );
 }
 
 const FormStyled = styled.form`
     display: flex;
     flex-direction: column;
-    gap: 2rem;
-
-    input, textarea, select {
-        font-family: inherit;
-        font-size: inherit;
-        outline: none;
-        padding: .5rem 1rem;
-        border-radius: 5px;
-        border: 2px solid #fff;
-        background: transparent;
-        resize: none;
-        box-shadow: 0px 1px 15px rgba(0, 0, 0, 0.06);
-        color: rgba(34, 34, 96, 0.9);
-
-        &::placeholder {
-            color: rgba(34, 34, 96, 0.4);
-        }
-    }
+    gap: 1.3rem;
 
     .input-control {
-        input {
-            width: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 0.6rem;
+        min-width: 0;
+    }
+
+    label {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: #334155;
+
+        span {
+            color: #DC2626;
         }
     }
 
-    .selects {
-        display: flex;
-        justify-content: flex-end;
+    input,
+    textarea,
+    select {
+        width: 100%;
+        box-sizing: border-box;
+        font-family: inherit;
+        font-size: 0.9rem;
+        padding: 0.85rem 1rem;
+        border: 1px solid #CBD5E1;
+        border-radius: 10px;
+        background: #F8FAFC;
+        color: #0F172A;
+        outline: none;
+        transition: all 0.2s ease;
 
-        select {
-            color: rgba(34, 34, 96, 0.4);
-
-            &:focus, &:active {
-                color: rgba(34, 34, 96, 1);
-            }
+        &::placeholder {
+            color: #94A3B8;
         }
+
+        &:focus {
+            background: #FFFFFF;
+            border-color: #10B981;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.12);
+        }
+    }
+
+    textarea {
+        resize: vertical;
+        min-height: 100px;
+    }
+
+    select {
+        cursor: pointer;
+    }
+
+    .amount-input {
+        position: relative;
+
+        .currency-symbol {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #64748B;
+            font-weight: 600;
+        }
+
+        input {
+            padding-left: 2rem;
+        }
+    }
+
+    .react-datepicker-wrapper,
+    .react-datepicker__input-container {
+        width: 100%;
+    }
+
+    .react-datepicker-popper {
+        z-index: 100;
     }
 
     .submit-btn {
-        button {
-            box-shadow: 0px 1px 15px rgba(0, 0, 0, 0.06);
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.7rem;
+        background: #047857;
+        color: #FFFFFF;
+        border: none;
+        border-radius: 10px;
+        padding: 0.95rem;
+        font-family: inherit;
+        font-size: 0.95rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
 
-            &:hover {
-                background: var(--color-green) !important;
-            }
+        &:hover {
+            background: #065F46;
         }
+
+        &:active {
+            transform: scale(0.98);
+        }
+
+        &:focus-visible {
+            outline: 2px solid #10B981;
+            outline-offset: 3px;
+        }
+    }
+
+    .error-message {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        background: #FEF2F2;
+        color: #DC2626;
+        border: 1px solid #FECACA;
+        border-radius: 8px;
+        padding: 0.9rem;
+        font-size: 0.85rem;
     }
 `;
 

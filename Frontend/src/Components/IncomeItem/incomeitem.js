@@ -1,161 +1,287 @@
+
 import React from "react";
 import styled from "styled-components";
-import { dollar,calender,comment,trash,money,freelance,stocks,users,bitcoin,card,yt,piggy,book, food,medical,tv,takeaway,clothing,circle } from '../../Utils/icons';
-import Button from "../Button/button";
-import {dateFormat} from "../../Utils/dateFormat";
+import {
+    calender, comment, trash, money, freelance,
+    stocks, users, bitcoin, card, yt, piggy,
+    book, food, medical, tv, takeaway, clothing, circle
+} from "../../Utils/icons";
+
+import { dateFormat } from "../../Utils/dateFormat";
 import { formatCurrency } from "../../Utils/formatCurrency";
+
 function IncomeItem({
-                        id,
-                        title,
-                        amount,
-                        date,
-                        category,
-                        description,
-                        deleteItem,
-                        indicatorColor,
-                        type
-                    }) {
-    const categoryIcon = () =>{
-        switch(category) {
-            case 'salary':
-                return money;
-            case 'freelancing':
-                return freelance
-            case 'investments':
-                return stocks;
-            case 'stocks':
-                return users;
-            case 'bitcoin':
-                return bitcoin;
-            case 'bank':
-                return card;
-            case 'youtube':
-                return yt;
-            case 'other':
-                return piggy;
-            default:
-                return ''
+    id,
+    title,
+    amount,
+    date,
+    category,
+    description,
+    deleteItem,
+    type
+}) {
+    const isExpense = type === "expense";
+
+    const categoryIcon = () => {
+        switch (category) {
+            case "salary": return money;
+            case "freelancing": return freelance;
+            case "investments": return stocks;
+            case "stocks": return users;
+            case "bitcoin": return bitcoin;
+            case "bank": return card;
+            case "youtube": return yt;
+            case "other": return piggy;
+            default: return money;
         }
-    }
+    };
+
     const expenseCatIcon = () => {
         switch (category) {
-            case 'education':
-                return book;
-            case 'groceries':
-                return food;
-            case 'health':
-                return medical;
-            case 'subscriptions':
-                return tv;
-            case 'takeaways':
-                return takeaway;
-            case 'clothing':
-                return clothing;
-            case 'travelling':
-                return freelance;
-            case 'other':
-                return circle;
-            default:
-                return ''
+            case "education": return book;
+            case "groceries": return food;
+            case "health": return medical;
+            case "subscriptions": return tv;
+            case "takeaways": return takeaway;
+            case "clothing": return clothing;
+            case "travelling": return freelance;
+            case "other": return circle;
+            default: return card;
         }
-    }
-    return(
-        <IncomeItemStyled indicator={indicatorColor}>
-            <div className="icon">
-                {type==='expense' ? expenseCatIcon() : categoryIcon()}
-            </div>
-            <div className="content">
-                <h5>{title}</h5>
-                <div className="inner-content">
-                    <div className="text">
-                        <p>{formatCurrency(amount)}</p>
-                        <p>{calender} {dateFormat(date)}</p>
-                        <p>{comment} {description}</p>
-                    </div>
-                    <div className="btn-con">
-                        <Button
-                            icon={trash}
-                            bPad={'1rem'}
-                            bRad={'50%'}
-                            bg={'var(--primary-color'}
-                            color={'#fff'}
-                            iColor={'#fff'}
-                            hColor={'var(--color-green)'}
-                            onClick={()=>deleteItem(id)}
-                        />
-                    </div>
+    };
+
+    const handleDelete = () => {
+        const confirmed = window.confirm(
+            `Are you sure you want to delete "${title}"?`
+        );
+
+        if (confirmed) {
+            deleteItem(id);
+        }
+    };
+
+    return (
+        <IncomeItemStyled $isExpense={isExpense}>
+
+            <div className="transaction-header">
+
+                <div className="icon">
+                    {isExpense
+                        ? expenseCatIcon()
+                        : categoryIcon()}
                 </div>
+
+                <div className="transaction-info">
+                    <h3>{title}</h3>
+
+                    <span className="category">
+                        {category || "Uncategorized"}
+                    </span>
+                </div>
+
+                <div className="amount">
+                    {isExpense ? "-" : "+"}
+                    {formatCurrency(amount)}
+                </div>
+
             </div>
+
+            <div className="transaction-details">
+
+                <div className="detail">
+                    {calender}
+                    <span>{dateFormat(date)}</span>
+                </div>
+
+                {description && (
+                    <div className="detail description">
+                        {comment}
+                        <span>{description}</span>
+                    </div>
+                )}
+
+            </div>
+
+            <div className="transaction-footer">
+
+                <span className="transaction-type">
+                    {isExpense ? "Expense" : "Income"}
+                </span>
+
+                <button
+                    type="button"
+                    className="delete-btn"
+                    onClick={handleDelete}
+                    aria-label={`Delete ${title}`}
+                >
+                    {trash}
+                    Delete
+                </button>
+
+            </div>
+
         </IncomeItemStyled>
-    )
+    );
 }
 
 const IncomeItemStyled = styled.div`
-    background: #FCF6F9;
-    border: 2px solid #FFFFFF;
-    box-shadow: 0px 1px 15px rgba(0, 0, 0, 0.06);
-    border-radius: 20px;
-    padding: 1rem;
-    margin-bottom: 1rem;
-    display: flex;
-    align-items: center;
-    gap: 1rem;
     width: 100%;
-    color: #222260;
-    .icon{
-        width: 80px;
-        height: 80px;
-        border-radius: 20px;
-        background: #F5F5F5;
+    box-sizing: border-box;
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 14px;
+    padding: 1.2rem;
+    color: #0F172A;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+    transition: all 0.2s ease;
+
+    &:hover {
+        border-color: #CBD5E1;
+        box-shadow: 0 5px 18px rgba(15, 23, 42, 0.07);
+    }
+
+    .transaction-header {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+
+    .icon {
+        width: 48px;
+        height: 48px;
+        flex-shrink: 0;
+        border-radius: 12px;
         display: flex;
         align-items: center;
         justify-content: center;
-        border: 2px solid #FFFFFF;
-        i{
-            font-size: 2.6rem;
+
+        background: ${props =>
+            props.$isExpense ? "#FEE2E2" : "#DCFCE7"};
+
+        color: ${props =>
+            props.$isExpense ? "#DC2626" : "#059669"};
+
+        i {
+            font-size: 1.4rem;
+            color: inherit;
         }
     }
 
-    .content{
+    .transaction-info {
         flex: 1;
-        display: flex;
-        flex-direction: column;
-        gap: .2rem;
-        h5{
-            font-size: 1.3rem;
-            padding-left: 2rem;
-            position: relative;
-            &::before{
-                content: '';
-                position: absolute;
-                left: 0;
-                top: 50%;
-                transform: translateY(-50%);
-                width: .8rem;
-                height: .8rem;
-                border-radius: 50%;
-                background: ${props => props.indicator};
-            }
+        min-width: 0;
+
+        h3 {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #0F172A;
+            margin-bottom: 0.35rem;
+            overflow-wrap: anywhere;
         }
 
-        .inner-content{
+        .category {
+            font-size: 0.8rem;
+            color: #64748B;
+            text-transform: capitalize;
+        }
+    }
+
+    .amount {
+        font-size: 1.25rem;
+        font-weight: 700;
+        overflow-wrap: anywhere;
+
+        color: ${props =>
+            props.$isExpense ? "#DC2626" : "#059669"};
+    }
+
+    .transaction-details {
+        display: flex;
+        flex-direction: column;
+        gap: 0.8rem;
+        margin-top: 1.2rem;
+        padding-bottom: 1rem;
+
+        .detail {
             display: flex;
-            justify-content: space-between;
-            align-items: center;
-            .text{
-                display: flex;
-                align-items: center;
-                gap: 1.5rem;
-                p{
-                    display: flex;
-                    align-items: center;
-                    gap: 0.5rem;
-                    color: var(--primary-color);
-                    opacity: 0.8;
-                }
+            align-items: flex-start;
+            gap: 0.6rem;
+            color: #64748B;
+            font-size: 0.85rem;
+
+            i {
+                color: #94A3B8;
+                flex-shrink: 0;
             }
+
+            span {
+                min-width: 0;
+                overflow-wrap: anywhere;
+            }
+        }
+    }
+
+    .transaction-footer {
+        border-top: 1px solid #E2E8F0;
+        padding-top: 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+    }
+
+    .transaction-type {
+        padding: 0.4rem 0.75rem;
+        border-radius: 6px;
+        font-size: 0.75rem;
+        font-weight: 600;
+
+        background: ${props =>
+            props.$isExpense ? "#FEF2F2" : "#ECFDF5"};
+
+        color: ${props =>
+            props.$isExpense ? "#DC2626" : "#047857"};
+    }
+
+    .delete-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        border: 1px solid #FECACA;
+        border-radius: 8px;
+        padding: 0.6rem 0.9rem;
+        background: #FEF2F2;
+        color: #DC2626;
+        font-family: inherit;
+        font-size: 0.8rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+
+        &:hover {
+            background: #DC2626;
+            border-color: #DC2626;
+            color: #FFFFFF;
+        }
+
+        &:focus-visible {
+            outline: 2px solid #DC2626;
+            outline-offset: 2px;
+        }
+    }
+
+    @media (max-width: 600px) {
+        .amount {
+            width: 100%;
+            padding-top: 0.5rem;
+        }
+
+        .transaction-header {
+            gap: 0.75rem;
         }
     }
 `;
 
-export default IncomeItem
+export default IncomeItem;

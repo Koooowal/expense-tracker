@@ -32,7 +32,7 @@ const IncomeSchema = new mongoose.Schema({
         type: String,
         required: true,
         trim: true,
-        maxLength: 20
+        maxLength: 200
     }
 },{timestamps: true});
 

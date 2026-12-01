@@ -1,42 +1,40 @@
+
+import React, { useState } from "react";
 import styled from "styled-components";
-import bg from "./img/bg.png";
-import {MainLayout} from "./Styles/layout";
-import Orb from "./Components/Orb/orb";
+
+import { MainLayout } from "./Styles/layout";
 import Navigation from "./Components/Navigation/navigation";
-import React from "react";
-import { useMemo,useState } from "react"
 import Dashboard from "./Components/Dashboard/dashboard";
 import Expenses from "./Components/Expenses/expenses";
 import Incomes from "./Components/Incomes/incomes";
-import {useGlobalContext} from "./Context/globalContext";
 import History from "./Components/History/history";
 
+function App() {
+    const [active, setActive] = useState(1);
 
-function App(){
-    const[active, setActive] = useState(1);
-    const orbMemo=useMemo(()=>{
-        return <Orb/>
-    },[])
-    const displayData=()=>{
-        switch(active){
+    const displayData = () => {
+        switch (active) {
             case 1:
-                return <Dashboard/>
+                return <Dashboard />;
             case 2:
-                return <History/>
+                return <History />;
             case 3:
-                return <Incomes/>
+                return <Incomes />;
             case 4:
-                return <Expenses/>
+                return <Expenses />;
             default:
-                return <Dashboard/>
-
+                return <Dashboard />;
         }
-    }
+    };
+
     return (
-        <AppStyled  bg={bg} className="App">
-            {orbMemo}
+        <AppStyled className="App">
             <MainLayout>
-                <Navigation active={active} setActive={setActive} />
+                <Navigation
+                    active={active}
+                    setActive={setActive}
+                />
+
                 <main>
                     {displayData()}
                 </main>
@@ -45,20 +43,36 @@ function App(){
     );
 }
 
-const AppStyled=styled.div`
+const AppStyled = styled.div`
     height: 100vh;
-    background-image: url(${props => props.bg});
-    position:relative;
-    main{
+    background: #F1F5F9;
+    position: relative;
+    color: #0F172A;
+
+    main {
         flex: 1;
-        background: rgba(252, 246, 249, 0.78);
-        border: 3px solid #FFFFFF;
-        backdrop-filter: blur(4.5px);
-        border-radius: 32px;
+        min-width: 0;
+        min-height: 0;
+        background: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        border-radius: 20px;
+        box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
         overflow-x: hidden;
-        &::-webkit-scrollbar{
-            width: 0;
+        overflow-y: auto;
+
+        &::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        &::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        &::-webkit-scrollbar-thumb {
+            background: #CBD5E1;
+            border-radius: 10px;
         }
     }
 `;
+
 export default App;
